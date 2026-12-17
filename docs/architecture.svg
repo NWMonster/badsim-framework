@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="360" viewBox="0 0 880 360" role="img" aria-labelledby="title">
+  <title id="title">BadSIM: the terminal talks ISO 7816 to BadSIM, which badsim-console drives over Bluetooth LE. The real card, where present, answers through BadSIM; swSIM, optional, answers over swICC when connected</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5 0 10Z" fill="#6e7681"/>
+    </marker>
+    <style>
+      .title { font: 600 16px -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; fill: #f0f6fc; }
+      .title-mono { font: 600 14px "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; fill: #f0f6fc; }
+      .sub { font: 400 12px -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; fill: #8b949e; }
+      .chip { font: 400 11.5px -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; fill: #c9d1d3; text-anchor: middle; }
+      .wire { font: 600 12.5px -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; fill: #adbac7; text-anchor: middle; }
+      .wire-sub { font: 400 11.5px -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif; fill: #8b949e; text-anchor: middle; }
+      .wire-end { text-anchor: end; }
+      .answer { fill: #161b22; stroke: #444c56; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect width="880" height="360" rx="12" fill="#0d1117"/>
+
+  <!-- The terminal: the device under test -->
+  <rect x="24" y="28" width="224" height="168" rx="8" fill="#161b22" stroke="#30363d"/>
+  <path d="M36 42V182" stroke="#f85149" stroke-width="3" stroke-linecap="round"/>
+  <text class="title" x="52" y="58">Terminal</text>
+  <text class="sub" x="52" y="78">The target</text>
+
+  <rect x="52" y="94" width="56" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="80" y="109">Phone</text>
+  <rect x="114" y="94" width="104" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="166" y="109">POS terminal</text>
+
+  <rect x="52" y="122" width="40" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="72" y="137">ATM</text>
+  <rect x="98" y="122" width="118" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="157" y="137">Cellular modem</text>
+
+  <rect x="52" y="150" width="94" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="99" y="165">Set-top box</text>
+  <rect x="152" y="150" width="82" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="193" y="165">eID reader</text>
+
+  <!-- Terminal to BadSIM -->
+  <line x1="250" y1="112" x2="346" y2="112" stroke="#6e7681" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="wire" x="298" y="99">ISO 7816</text>
+  <text class="wire-sub" x="298" y="131">APDUs</text>
+
+  <!-- BadSIM: the hardware, in several forms -->
+  <rect x="348" y="28" width="220" height="168" rx="8" fill="#161b22" stroke="#30363d"/>
+  <path d="M360 42V182" stroke="#d29922" stroke-width="3" stroke-linecap="round"/>
+  <text class="title" x="376" y="58">BadSIM</text>
+  <text class="sub" x="376" y="78">The card, to the terminal</text>
+
+  <rect x="376" y="94" width="118" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="435" y="109">SIM interposer</text>
+  <rect x="376" y="122" width="104" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="428" y="137">BLE SIM card</text>
+  <rect x="376" y="150" width="132" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="442" y="165">Development board</text>
+
+  <!-- BadSIM to the console -->
+  <line x1="570" y1="112" x2="666" y2="112" stroke="#6e7681" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="wire" x="618" y="99">Bluetooth LE</text>
+  <text class="wire-sub" x="618" y="131">BadSIM frames</text>
+
+  <!-- The console: this repository -->
+  <rect x="668" y="28" width="188" height="168" rx="8" fill="#161b22" stroke="#30363d"/>
+  <path d="M680 42V182" stroke="#58a6ff" stroke-width="3" stroke-linecap="round"/>
+  <text class="title-mono" x="696" y="58">badsim-console</text>
+  <text class="sub" x="696" y="78">This repository</text>
+
+  <rect x="696" y="94" width="102" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="747" y="109">Plain output</text>
+
+  <rect x="696" y="122" width="40" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="716" y="137">TUI</text>
+  <rect x="742" y="122" width="68" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="776" y="137">Web GUI</text>
+
+  <rect x="696" y="150" width="138" height="22" rx="11" fill="#21262d" stroke="#30363d"/>
+  <text class="chip" x="765" y="165">Wireshark capture</text>
+
+  <!-- Who answers the terminal: either is optional, as the mode says -->
+  <text class="sub" x="36" y="305">Who answers</text>
+  <text class="sub" x="36" y="323">the terminal</text>
+
+  <line x1="458" y1="198" x2="458" y2="278" stroke="#6e7681" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="wire wire-end" x="446" y="235">ISO 7816 · optional</text>
+  <text class="wire-sub wire-end" x="446" y="251">DIRECT · passthrough</text>
+
+  <rect class="answer" x="348" y="280" width="220" height="56" rx="8"/>
+  <path d="M360 292V324" stroke="#d29922" stroke-width="3" stroke-linecap="round"/>
+  <text class="title" x="376" y="305">Real card</text>
+  <text class="sub" x="376" y="323">The terminal's own SIM</text>
+
+  <line x1="762" y1="198" x2="762" y2="278" stroke="#6e7681" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="wire wire-end" x="750" y="235">swICC · TCP · optional</text>
+  <text class="wire-sub wire-end" x="750" y="251">PROXY</text>
+
+  <rect class="answer" x="668" y="280" width="188" height="56" rx="8"/>
+  <path d="M680 292V324" stroke="#58a6ff" stroke-width="3" stroke-linecap="round"/>
+  <text class="title" x="696" y="305">swSIM</text>
+  <text class="sub" x="696" y="323">A software SIM</text>
+</svg>

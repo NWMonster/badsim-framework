@@ -1,0 +1,92 @@
+[project]
+name = "badsim-framework"
+version = "0.1.0"
+description = "BadSIM client framework: the BLE console for the BadSIM device - device control, APDU debugging and terminal attack testing, swSIM bridged over swICC when wanted (plain, TUI and web front ends, PCAPNG capture) - and a card dumper that dumps a SIM as swSIM disk JSON"
+readme = "README.md"
+authors = [
+    { name = "NWMonster", email = "badsim@nwmonster.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "bleak>=3.1.0",
+    "textual>=8.2.8",
+]
+# `pysim` is what pySim needs at run time to name the card's files and read their content
+# (fileinfo/).  pySim itself is not listed: one of its own requirements is on GitHub only,
+# which uv cannot follow everywhere, so it is installed from its repository (README, Install).
+optional-dependencies = { pcsc = ["pyscard>=2.0.0"], pysim = [
+    "bidict>=0.24.1",
+    "cmd2>=2.6.2,<4.0",
+    "construct>=2.10.70",
+    "jsonpath-ng>=1.17.0",
+    "packaging>=26.4",
+    "pyosmocom>=0.0.13",
+    "pyscard>=2.3.2",
+    "termcolor>=3.4.0",
+] }
+
+[project.scripts]
+badsim-console = "badsim_framework.cli.console:main"
+badsim-card-read = "badsim_framework.cli.card_read:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pyscard>=2.0.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+# `async def test_*` functions need no marker; each runs in a fresh event loop.
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["build"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors (incl. line length)
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import order
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "PIE",  # misc. lints
+    "PT",   # pytest style
+    "RSE",  # needless else
+    "RUF",  # ruff-specific
+]
+# The TERMINAL PROFILE table is worded as ETSI TS 102 223 words it, its en dashes included.
+# The proactive box's wipe is the multiplication sign, not a letter x.
+allowed-confusables = ["–", "×"]
+
+[tool.ruff.lint.per-file-ignores]
+# Lifecycle hooks are optional: the base class deliberately has no abstract methods.
+"src/badsim_framework/handler.py" = ["B024", "B027"]
+# Textual's BINDINGS and CSS are class attributes by design.
+"src/badsim_framework/tui/app.py" = ["RUF012"]
+"src/badsim_framework/tui/screens.py" = ["RUF012"]
+"src/badsim_framework/tui/widgets/menu_bar.py" = ["RUF012"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+# pyscard ships no type stubs; it is imported lazily by card/pcsc.py, and tested with
+# fakes, so the missing library is not an error there.  pySim is typed no better: fileinfo/
+# imports it lazily too, and takes what it gives as Any.
+[[tool.mypy.overrides]]
+module = ["smartcard.*", "pySim.*"]
+ignore_missing_imports = true

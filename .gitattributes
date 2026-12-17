@@ -1,0 +1,5 @@
+# Keep every text file LF in all working trees, whatever the local core.autocrlf is.
+* text=auto eol=lf
+
+# Captures are binary whatever their content heuristic says.
+*.pcapng binary

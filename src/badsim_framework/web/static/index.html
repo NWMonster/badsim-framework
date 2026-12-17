@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BadSIM Console</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <span class="title">BadSIM Console</span>
+  <span class="subtitle">BadSIM ⇄ swSIM</span>
+  <span id="connection" class="connection">connecting…</span>
+  <div class="header-actions">
+    <button id="act-swap-layout" type="button" title="Swap Controls &amp; APDU Flow (x)">⇄ Swap</button>
+    <button id="act-toggle-apdu" type="button" class="selected" aria-pressed="true" title="Toggle APDU Flow (o)">APDU Flow</button>
+    <button id="act-toggle-files" type="button" class="selected" aria-pressed="true" title="Toggle the card's FILES tree (e)">Files</button>
+    <button id="act-toggle-proactive" type="button" class="selected" aria-pressed="true" title="Toggle the proactive commands the reader's FETCHes delivered (Shift+P)">Proactive</button>
+    <button id="act-quit" type="button">Quit</button>
+  </div>
+</header>
+<nav id="menubar" aria-label="Main menu"></nav>
+<div id="notice" hidden></div>
+
+<main id="workspace">
+  <section id="controls-panel" class="panel">
+    <div id="ctrl-header" class="panel-title ctrl-header">
+      <span class="ctrl-title">CONTROLS</span>
+    </div>
+    <div id="ctrl-tabs" class="ctrl-tabs" role="tablist" aria-label="Control sections">
+      <button type="button" class="ctrl-tab selected" id="ctrl-tab-bridge" role="tab" aria-selected="true" aria-controls="ctrl-pane-bridge" data-tab="bridge"><span class="tab-key">1</span>Bridge<span class="tab-badge"></span></button>
+      <button type="button" class="ctrl-tab" id="ctrl-tab-atr" role="tab" aria-selected="false" aria-controls="ctrl-pane-atr" data-tab="atr"><span class="tab-key">2</span>ATR<span class="tab-badge"></span></button>
+      <button type="button" class="ctrl-tab" id="ctrl-tab-apdu" role="tab" aria-selected="false" aria-controls="ctrl-pane-apdu" data-tab="apdu"><span class="tab-key">3</span>APDU<span class="tab-badge"></span></button>
+      <button type="button" class="ctrl-tab" id="ctrl-tab-proactive" role="tab" aria-selected="false" aria-controls="ctrl-pane-proactive" data-tab="proactive"><span class="tab-key">4</span>Proactive<span class="tab-badge"></span></button>
+      <button type="button" class="ctrl-tab" id="ctrl-tab-profile" role="tab" aria-selected="false" aria-controls="ctrl-pane-profile" data-tab="profile"><span class="tab-key">5</span>Profile<span class="tab-badge"></span></button>
+    </div>
+    <div id="ctrl-pages">
+      <div id="ctrl-pane-bridge" class="ctrl-pane" role="tabpanel" aria-labelledby="ctrl-tab-bridge" data-tab="bridge">
+        <div class="ctrl-group">
+          <div class="ctrl-section-title">MODE</div>
+          <div class="ctrl-row spread">
+            <button class="mode-btn" type="button" data-mode="proxy-passthrough">PROXY+PASS</button>
+            <button class="mode-btn" type="button" data-mode="proxy">PROXY</button>
+            <button class="mode-btn" type="button" data-mode="direct">DIRECT</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-section-title">FALLBACK &amp; LINK</div>
+          <div class="ctrl-row spread">
+            <button id="act-fallback" type="button">FB:PASS</button>
+            <button id="act-ping" type="button">Ping</button>
+            <button id="act-reconn" type="button">Reconn</button>
+            <button id="act-device" type="button" title="List the BLE devices in range to link to one of them (d)">Device</button>
+          </div>
+          <div class="ctrl-row spread">
+            <span id="swsim-state" class="dim"></span>
+            <button id="act-swsim" type="button" title="The address a swSIM dials into: listen on it, or not">swSIM…</button>
+          </div>
+        </div>
+      </div>
+      <div id="ctrl-pane-atr" class="ctrl-pane" role="tabpanel" aria-labelledby="ctrl-tab-atr" data-tab="atr" hidden>
+        <div class="ctrl-section-title">CURRENT ATR</div>
+        <div class="ctrl-hint">From the reader's last reset · click to copy</div>
+        <div id="atr-current" class="dim" role="button" tabindex="0" title="Click to copy">Waiting for reader reset (ATR)</div>
+        <form class="ctrl-form" id="atr-form">
+          <div class="ctrl-section-title">CUSTOM ATR</div>
+          <div class="ctrl-hint">Hex 2..33B starting with 3B; empty = default</div>
+          <div class="ctrl-row">
+            <input id="atr-input" type="text" placeholder="Custom ATR hex, empty = none" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="ctrl-row spread">
+            <button id="act-atr-set" type="submit" class="primary">Set</button>
+            <button id="act-atr" type="button">Sync ATR</button>
+          </div>
+        </form>
+      </div>
+      <div id="ctrl-pane-apdu" class="ctrl-pane" role="tabpanel" aria-labelledby="ctrl-tab-apdu" data-tab="apdu" hidden>
+        <form class="ctrl-form" id="xfer-form">
+          <div class="ctrl-section-title">RAW CARD_XFER</div>
+          <div class="ctrl-hint">Send APDU hex directly to the real card</div>
+          <div class="ctrl-row">
+            <input id="xfer-input" type="text" placeholder="CARD_XFER hex (00A4000C023F00)" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="ctrl-row spread">
+            <button id="act-xfer" type="submit" class="primary">Send</button>
+          </div>
+        </form>
+      </div>
+      <div id="ctrl-pane-proactive" class="ctrl-pane" role="tabpanel" aria-labelledby="ctrl-tab-proactive" data-tab="proactive" hidden>
+        <form class="ctrl-form" id="proactive-form">
+          <div class="ctrl-section-title">PROACTIVE HIJACK (CTRL_PA)</div>
+          <div class="ctrl-hint">Hex, 5..255 bytes — the device judges the command</div>
+          <div class="ctrl-row">
+            <input id="proactive-input" type="text" placeholder="Proactive cmd hex" autocomplete="off" spellcheck="false">
+            <button id="act-pa-wipe" type="button" class="dim" title="Wipe the box; the armed command stays">×</button>
+          </div>
+          <div id="pa-decode">
+            <div id="pa-decode-head"><span class="dim">DECODE</span></div>
+            <div id="pa-decode-body"><div class="dim">(nothing typed to read)</div></div>
+          </div>
+          <div class="ctrl-row spread">
+            <button id="act-pa-arm" type="submit" class="primary">Arm</button>
+            <button id="act-pa-clear" type="button">Clear</button>
+          </div>
+          <div class="ctrl-row spread">
+            <button id="act-pa-read" type="button">Read TR</button>
+            <button id="act-pa-poll" type="button">POLL:?</button>
+          </div>
+        </form>
+        <form class="ctrl-form" id="pa-build-form">
+          <div class="ctrl-section-title">BUILDER</div>
+          <div class="ctrl-hint">Generate fills the hex box above</div>
+          <div class="ctrl-row">
+            <select id="pa-build-cmd">
+              <option value="">Build a command…</option>
+            </select>
+          </div>
+          <div id="pa-build-hint" class="ctrl-hint">Pick a command: its parameters come up below, their defaults filled in</div>
+          <div id="pa-build-fields"></div>
+          <div class="ctrl-row spread">
+            <button id="act-pa-build" type="submit" class="primary" disabled>Generate</button>
+          </div>
+        </form>
+        <form class="ctrl-form" id="bip-form">
+          <div class="ctrl-section-title">BIP RUN</div>
+          <div class="ctrl-hint">Each click arms one command and reads the terminal's answer</div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-host">HOST</label>
+            <input id="bip-host" type="text" placeholder="IPv4, like 192.168.1.10" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-port">PORT</label>
+            <input id="bip-port" type="text" placeholder="1..65535, in decimal" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-transport">TRANSPORT</label>
+            <select id="bip-transport">
+              <option value="tcp">TCP (02)</option>
+              <option value="udp">UDP (01)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-link">LINK</label>
+            <select id="bip-link">
+              <option value="immediate">link at once</option>
+              <option value="on demand">link on demand</option>
+              <option value="background">link in the background</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-buffer">BUFFER</label>
+            <input id="bip-buffer" type="text" value="512" placeholder="bytes, 0..65535" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-channel">CHANNEL</label>
+            <input id="bip-channel" type="text" value="1" placeholder="1..7; Connect fills it in" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-data">DATA</label>
+            <input id="bip-data" type="text" placeholder="to send: hex, like 48 65, or text" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-coding">CODING</label>
+            <select id="bip-coding">
+              <option value="hex">hex</option>
+              <option value="text">text (UTF-8)</option>
+            </select>
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-rx-len">RX LEN</label>
+            <input id="bip-rx-len" type="text" value="255" placeholder="1..255 bytes to read" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="ctrl-field">
+            <label class="ctrl-field-label" for="bip-wait">WAIT</label>
+            <input id="bip-wait" type="text" value="10" placeholder="seconds for the answer, 1..3600" autocomplete="off" inputmode="numeric">
+          </div>
+          <div class="ctrl-hint">Arm: the box's command as it is · the rest: built from these boxes</div>
+          <div class="ctrl-row spread">
+            <button id="act-bip-arm" type="button">Arm</button>
+            <button id="act-bip-connect" type="button" class="primary">Connect</button>
+            <button id="act-bip-send" type="button">Send</button>
+          </div>
+          <div class="ctrl-row spread">
+            <button id="act-bip-receive" type="button">Receive</button>
+            <button id="act-bip-disconnect" type="button">Disconnect</button>
+            <button id="act-bip-wipe" type="button" class="dim" title="Wipe the RUN list; what the device has armed stays">×</button>
+          </div>
+        </form>
+        <div id="bip-run">
+          <div id="bip-run-head"><span class="dim">RUN</span></div>
+          <div id="bip-run-body"></div>
+        </div>
+      </div>
+      <div id="ctrl-pane-profile" class="ctrl-pane" role="tabpanel" aria-labelledby="ctrl-tab-profile" data-tab="profile" hidden>
+        <div id="tp-panel"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="controls-split" class="splitter" role="separator" aria-orientation="vertical" title="Drag to resize controls (double-click to reset)"></div>
+
+  <section id="apdu-panel" class="panel">
+    <div class="panel-title">APDU FLOW</div>
+    <div id="apdu-toolbar">
+      <button class="filter-btn selected" data-kind="ALL">ALL</button>
+      <button class="filter-btn" data-kind="PROXY">PROXY</button>
+      <button class="filter-btn" data-kind="PASS">PASS</button>
+      <button class="filter-btn" data-kind="DIRECT">DIRECT</button>
+      <input id="apdu-search" type="text" placeholder="Filter cmd / hex / SW…" autocomplete="off" spellcheck="false">
+      <button id="btn-follow" class="on">Follow: ON</button>
+      <button id="act-clear">Clear</button>
+      <button id="act-save" type="button" title="Save the session capture as PCAPNG (Ctrl+S)" hidden>Save</button>
+      <button id="act-load" type="button" title="Load a saved PCAPNG capture into the flow (Ctrl+O)">Load</button>
+    </div>
+    <div id="apdu-main">
+      <div id="apdu-left">
+        <div id="apdu-table-wrap" role="table" aria-label="APDU flow">
+          <div id="apdu-head" role="row">
+            <span role="columnheader">#</span><span role="columnheader">Time</span><span role="columnheader">Mode</span><span role="columnheader">Flow</span><span role="columnheader">Command</span><span role="columnheader">Header</span><span role="columnheader">SW</span><span role="columnheader">Payload</span><span role="columnheader">Info</span>
+          </div>
+          <div id="apdu-rows" role="rowgroup"></div>
+        </div>
+        <div id="inspector-split" class="splitter" role="separator" aria-orientation="horizontal" title="Drag to resize the inspector (double-click to reset)"></div>
+        <aside id="inspector-panel">
+          <div class="panel-title">INSPECTOR</div>
+          <div id="inspector-body"></div>
+        </aside>
+      </div>
+      <div id="files-split" class="splitter" role="separator" aria-orientation="vertical" title="Drag to resize the side column: the FILES tree and the proactive commands (double-click to reset)"></div>
+      <div id="apdu-side">
+        <aside id="files-panel">
+          <div class="panel-title">FILES</div>
+          <div id="files-body"></div>
+        </aside>
+        <div id="side-split" class="splitter" role="separator" aria-orientation="horizontal" title="Drag to resize the proactive commands (double-click to reset)"></div>
+        <aside id="proactive-panel">
+          <div class="panel-title">PROACTIVE CMDS</div>
+          <div id="proactive-body"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="log-split" class="splitter" role="separator" aria-orientation="horizontal" title="Drag to resize the event log"></div>
+
+<section id="event-panel" class="panel">
+  <div class="panel-title with-action">EVENTS &amp; CONTROL LOG<button id="act-clear-log">Clear log</button></div>
+  <div id="event-log"></div>
+</section>
+
+<div id="bottom-dock">
+  <section id="status-bar" class="panel" aria-label="Bridge status">
+    <div class="panel-title">STATUS</div>
+    <div id="status-grid">
+      <div class="status-cell status-left" id="stat-ble"></div>
+      <div class="status-cell status-right" id="stat-swsim"></div>
+      <div class="status-cell status-left" id="stat-card"></div>
+      <div class="status-cell status-right" id="stat-traffic"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><kbd>↑</kbd><kbd>↓</kbd> Rows</span>
+    <span><kbd>p</kbd> Ping</span>
+    <span><kbd>a</kbd> Sync ATR</span>
+    <span><kbd>t</kbd> ATR</span>
+    <span><kbd>m</kbd> Mode</span>
+    <span><kbd>r</kbd> Reconnect</span>
+    <span><kbd>d</kbd> Device</span>
+    <span><kbd>w</kbd> swSIM</span>
+    <span><kbd>f</kbd> Filter</span>
+    <span><kbd>s</kbd> Follow</span>
+    <span><kbd>o</kbd> APDU Flow</span>
+    <span><kbd>i</kbd> Inspector</span>
+    <span><kbd>e</kbd> Files</span>
+    <span><kbd>Shift+P</kbd> Proactive</span>
+    <span><kbd>x</kbd> Swap</span>
+    <span><kbd>1</kbd>–<kbd>5</kbd> Tabs</span>
+    <span><kbd>l</kbd> Log</span>
+    <span><kbd>c</kbd> Clear</span>
+    <span><kbd>Shift+C</kbd> Clear log</span>
+    <span><kbd>Ctrl+S</kbd> Save</span>
+    <span><kbd>Ctrl+O</kbd> Load</span>
+    <span><kbd>?</kbd> Shortcuts</span>
+    <span><kbd>q</kbd> Quit</span>
+  </footer>
+</div>
+
+<dialog id="quit-dialog" class="dialog">
+  <h2>QUIT</h2>
+  <p>Save the session capture before quitting?</p>
+  <p id="quit-summary" class="summary"></p>
+  <div class="dialog-buttons">
+    <button id="quit-save" class="primary">Save…</button>
+    <button id="quit-discard">Discard</button>
+    <button id="quit-cancel">Cancel</button>
+  </div>
+  <p class="hint">Enter to confirm · Esc to keep running</p>
+</dialog>
+
+<dialog id="save-dialog" class="dialog">
+  <h2>SAVE SESSION CAPTURE</h2>
+  <p id="save-summary" class="summary"></p>
+  <input id="save-path" type="text" autocomplete="off" spellcheck="false">
+  <p id="save-status" class="dialog-status"></p>
+  <div class="dialog-buttons">
+    <button id="save-confirm" class="primary">Save</button>
+    <button id="save-cancel">Cancel</button>
+  </div>
+  <p class="hint">Enter to save · Esc to cancel</p>
+</dialog>
+
+<dialog id="load-dialog" class="dialog">
+  <h2>LOAD CAPTURE</h2>
+  <p id="load-summary" class="summary"></p>
+  <input id="load-path" type="text" autocomplete="off" spellcheck="false" placeholder="Path of a saved .pcapng capture">
+  <p id="load-status" class="dialog-status"></p>
+  <div class="dialog-buttons">
+    <button id="load-confirm" class="primary">Load</button>
+    <button id="load-cancel">Cancel</button>
+  </div>
+  <p class="hint">Enter to load · Esc to cancel</p>
+</dialog>
+
+<dialog id="device-dialog" class="dialog device-dialog">
+  <h2>CHOOSE A BLE DEVICE</h2>
+  <p id="device-status" class="summary"></p>
+  <div id="device-list" role="listbox" aria-label="BLE devices in range"></div>
+  <div class="dialog-buttons">
+    <button id="device-rescan" type="button">Rescan</button>
+    <button id="device-close" type="button">Back</button>
+    <button id="device-offline" type="button" title="Want no BLE link: the main page goes on without one (d lists the devices again)">Offline</button>
+  </div>
+  <p id="device-hint" class="hint">Click a device to connect · ↑ ↓ move · Esc to go back</p>
+</dialog>
+
+<dialog id="swsim-dialog" class="dialog">
+  <h2>swSIM CONNECTION</h2>
+  <p id="swsim-summary" class="summary"></p>
+  <div class="dialog-inputs">
+    <input id="swsim-host" type="text" autocomplete="off" spellcheck="false" placeholder="IP the swSIM dials into">
+    <input id="swsim-port" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Port">
+  </div>
+  <p id="swsim-dialog-status" class="dialog-status"></p>
+  <div class="dialog-buttons">
+    <button id="swsim-connect" class="primary">Connect</button>
+    <button id="swsim-disconnect" type="button" title="Stop listening: a connected swSIM is dropped, and its process must dial in again">Disconnect</button>
+    <button id="swsim-cancel" type="button">Cancel</button>
+  </div>
+  <p class="hint">Enter to connect · Esc to cancel · changing the address drops a connected swSIM; its process must dial in again</p>
+</dialog>
+
+<dialog id="timeout-dialog" class="dialog">
+  <h2>PROXY WAIT TIMEOUT</h2>
+  <p id="timeout-summary" class="summary"></p>
+  <input id="timeout-ms" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Milliseconds (1000..60000), empty = device default">
+  <p id="timeout-status" class="dialog-status"></p>
+  <div class="dialog-buttons">
+    <button id="timeout-set" class="primary" type="button">Set</button>
+    <button id="timeout-cancel" type="button">Cancel</button>
+  </div>
+  <p class="hint">Enter to set · Esc to cancel · empty clears the timeout; what is cleared holds from the next link on</p>
+</dialog>
+
+<dialog id="keys-dialog" class="dialog">
+  <h2>KEYBOARD SHORTCUTS</h2>
+  <div id="keys-groups" class="keys-groups"></div>
+  <div class="dialog-buttons">
+    <button id="keys-close" class="primary" type="button">Close</button>
+  </div>
+  <p class="hint">✓ marks a toggle · Esc to close</p>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

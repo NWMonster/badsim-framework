@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    name: lint, types and tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # uv fetches a Python that satisfies requires-python, then the locked dev group.
+      # The tests need no hardware: BLE, the device and the card are faked.
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest
+
+  pysim:
+    name: with pySim's file knowledge on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # pySim is not on PyPI, and one of its own requirements is on GitHub only, which uv
+      # cannot follow: the extra brings what it needs at run time, and pySim itself comes from
+      # its repository, at the revision the tests read it at (README, Install).  The same
+      # checkout lends pySim's own test capture to the tracker's regression against it.
+      - name: pySim
+        run: |
+          git clone --quiet https://gitea.osmocom.org/sim-card/pysim.git "$RUNNER_TEMP/pysim"
+          git -C "$RUNNER_TEMP/pysim" checkout --quiet --detach eefd288693c4f64a9804105214192306e2fe64fb
+          uv sync --extra pysim
+          uv pip install --no-deps "$RUNNER_TEMP/pysim"
+      - name: Tests
+        run: uv run --extra pysim pytest
+        env:
+          SWICC_PYSIM_PCAPNG: ${{ runner.temp }}/pysim/tests/pySim-trace_test/pySim-trace_test_gsmtap.pcapng

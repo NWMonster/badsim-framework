@@ -1,0 +1,890 @@
+/* BadSIM Console TUI — Clean, concise dark slate theme */
+
+Screen {
+    background: #0d1117;
+    color: #e6edf3;
+    layout: vertical;
+}
+
+Header {
+    background: #161b22;
+    color: #e6edf3;
+    dock: top;
+}
+
+/* The menu bar: dropdowns over the actions the keys reach (widgets/menu_bar.py).
+   No border: one row of the bar is all it takes, and a border-bottom of its own
+   would eat the row the titles sit on (a solid border is a cell wide). */
+MenuBar {
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+}
+
+.menu-title {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+    color: #c9d1d9;
+}
+
+.menu-title:hover,
+.menu-title.-open,
+.menu-title:focus {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+/* One open menu (MenuOverlay): the dropdown under its title, the rest of the screen clear */
+MenuOverlay {
+    background: transparent;
+}
+
+.menu-dropdown {
+    width: auto;
+    height: auto;
+    background: #161b22;
+    border: round #30363d;
+}
+
+.menu-row {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+    color: #c9d1d9;
+}
+
+.menu-row:hover,
+.menu-row.-highlighted {
+    background: #1f6feb;
+    color: #ffffff;
+    text-style: bold;
+}
+
+.menu-sep {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+}
+
+Footer {
+    background: #161b22;
+    dock: bottom;
+}
+
+/* Main Workspace: Controls (default left) | APDU Flow (default right); the seam between
+   them is Controls' own inner border, dragged to size either (widgets/border_drag.py).
+   The width is a percent, not `1fr`: a vertical layout takes the widest sibling margin
+   (the log's and status bar's `margin: 0 1`) off every fr width, and an fr here would
+   leave the row two cells short of the panels below it. */
+#workspace {
+    width: 100%;
+    height: 1fr;
+    padding: 0 1;
+}
+
+/* A dragged border lights up: under the pointer, and while it drags, the border takes the
+   blue of a focused panel's frame.  The panels that wear one side only for their seam
+   recolor that side alone, so that lighting it up moves no layout. */
+ControlsPanel.-seam-hot,
+ControlsPanel.-seam-drag,
+EventLogPanel.-seam-hot,
+EventLogPanel.-seam-drag {
+    border: round #58a6ff;
+}
+
+InspectorPanel.-seam-hot,
+InspectorPanel.-seam-drag {
+    border-top: solid #58a6ff;
+}
+
+#apdu-side.-seam-hot,
+#apdu-side.-seam-drag {
+    border-left: solid #58a6ff;
+}
+
+#proactive-panel.-seam-hot,
+#proactive-panel.-seam-drag {
+    border-top: solid #58a6ff;
+}
+
+/* Always-present Controls side panel: two fifths of the workspace, but never narrower
+   than the drag floor (CONTROLS_MIN_WIDTH), so a small terminal keeps the tab rows whole.
+   The APDU Flow takes the rest.  A dragged border writes a cell width over the percent
+   (widgets/border_drag.py); the floor stays beneath it. */
+ControlsPanel {
+    width: 40%;
+    min-width: 34;
+    height: 1fr;
+    background: #161b22;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+    padding: 0;
+}
+
+#ctrl-tabs {
+    height: auto;
+    padding: 0 1;
+    background: #161b22;
+    border-bottom: solid #21262d;
+}
+
+.ctrl-tab-row {
+    height: 1;
+}
+
+.ctrl-tab-btn {
+    min-width: 5;
+    width: auto;
+    height: 1;
+    border: none;
+    margin: 0 1 0 0;
+    padding: 0;
+    background: #21262d;
+    color: #8b949e;
+}
+
+.ctrl-tab-btn:last-child {
+    margin-right: 0;
+}
+
+.ctrl-tab-btn:hover {
+    background: #30363d;
+    color: #e6edf3;
+}
+
+.ctrl-tab-btn.-selected {
+    background: #1f6feb;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#ctrl-pages {
+    height: 1fr;
+}
+
+.ctrl-pane {
+    height: 1fr;
+    padding: 1 1 0 1;
+    overflow-y: auto;
+}
+
+.ctrl-section-label {
+    height: 1;
+    margin-top: 1;
+    color: #79c0ff;
+    text-style: bold;
+}
+
+.ctrl-pane > .ctrl-section-label:first-child {
+    margin-top: 0;
+}
+
+.ctrl-hint {
+    height: 1;
+    color: #8b949e;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* A hint that has more to say than one line holds: as tall as what it says, and wrapping. */
+.ctrl-hint-wrap {
+    height: auto;
+    text-wrap: wrap;
+    text-overflow: initial;
+}
+
+.ctrl-row {
+    height: 1;
+    margin-top: 1;
+    /* With the APDU flow away the controls have the whole row: the buttons stay in reach. */
+    max-width: 64;
+}
+
+.ctrl-pane > .ctrl-row:first-child {
+    margin-top: 0;
+}
+
+.ctrl-mode-btn {
+    width: 1fr;
+    min-width: 6;
+    height: 1;
+    border: none;
+    margin-right: 1;
+    padding: 0;
+    background: #21262d;
+    color: #8b949e;
+}
+
+.ctrl-mode-btn:last-child {
+    margin-right: 0;
+}
+
+.ctrl-mode-btn:hover {
+    background: #30363d;
+    color: #e6edf3;
+}
+
+.ctrl-mode-btn.-selected {
+    background: #1f6feb;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#mode-direct.-selected {
+    background: #9e6a03;
+    color: #ffffff;
+}
+
+.ctrl-act-btn {
+    width: 1fr;
+    min-width: 6;
+    height: 1;
+    border: none;
+    margin-right: 1;
+    padding: 0;
+    background: #21262d;
+    color: #c9d1d9;
+}
+
+.ctrl-act-btn:last-child {
+    margin-right: 0;
+}
+
+.ctrl-act-btn:hover {
+    background: #30363d;
+    color: #ffffff;
+}
+
+.ctrl-act-btn.-selected {
+    background: #6e40c9;
+    color: #ffffff;
+    text-style: bold;
+}
+
+/* The Bridge tab's swSIM line: the link's state takes the row, its dialog button the end */
+#act-swsim {
+    width: 9;
+}
+
+/* Text inputs inside multi-row Controls panes */
+#xfer-input,
+#atr-input,
+#proactive-input {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    margin-right: 0;
+    background: #0d1117;
+    color: #e6edf3;
+}
+
+#xfer-input:focus,
+#atr-input:focus,
+#proactive-input:focus {
+    background: #1c2430;
+}
+
+.ctrl-send-btn {
+    width: 8;
+    min-width: 6;
+    height: 1;
+    border: none;
+    margin-right: 1;
+    padding: 0;
+    background: #238636;
+    color: #ffffff;
+    text-style: bold;
+}
+
+.ctrl-send-btn:last-child {
+    margin-right: 0;
+}
+
+.ctrl-send-btn:hover {
+    background: #2ea043;
+}
+
+.ctrl-fill-btn {
+    width: 1fr;
+}
+
+/* The proactive box's one-cell buttons (the refresh and the wipe beside the input) */
+.ctrl-cell-btn {
+    width: 1;
+    min-width: 0;
+    height: 1;
+    border: none;
+    margin-right: 0;
+    padding: 0;
+    background: #21262d;
+    color: #c9d1d9;
+}
+
+.ctrl-cell-btn:hover {
+    background: #30363d;
+    color: #ffffff;
+}
+
+/* With nothing in the box to wipe, the × goes dim (hovering it lights no glyph) */
+.ctrl-cell-btn.-empty {
+    color: #8b949e;
+}
+
+/* The proactive box's decode: what pySim read of the hex, in the inspector's shaping.
+   Tight under the input, ten rows of it at once, the rest behind the scrollbar; the pane
+   keeps that height whatever it reads, so the actions below it do not jump about. */
+#pa-decode {
+    height: 12; /* ten rows of decode, and the border */
+    margin-top: 0;
+    padding: 0 1;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+    background: #0d1117;
+}
+
+#pa-decode-scroll {
+    height: 1fr;
+    /* VerticalScroll hides the sideways scrollbar by default: what was read does not
+       wrap, so a line wider than the pane wants it shown instead. */
+    overflow-x: auto;
+}
+
+/* What was read does not wrap: the view takes its widest line, and the scroll it sits in
+   moves it sideways where the pane is narrower. */
+#pa-decode-view {
+    width: auto;
+    height: auto;
+}
+
+/* The builder under the actions, and the BIP RUN panel under the builder: as long as their
+   forms, in the pane's scroll.  Their dropdowns take the one row a box of the pane takes, with
+   no frame of their own; their overlay is the pane's colors too, whatever the theme. */
+PaBuilder,
+BipRunner {
+    height: auto;
+}
+
+PaBuilder Select,
+BipRunner Select {
+    width: 1fr;
+    height: 1;
+    padding: 0;
+    background: #0d1117;
+    color: #e6edf3;
+}
+
+/* The command's own dropdown sits a row under the builder's line; a parameter's takes its
+   row exactly, as a box does, or the row would clip it away. */
+#pa-build-cmd {
+    margin: 1 0 0 0;
+}
+
+PaBuilder Select.-textual-compact > SelectCurrent,
+BipRunner Select.-textual-compact > SelectCurrent {
+    height: 1;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+PaBuilder Select:focus-within > SelectCurrent,
+PaBuilder Select:hover > SelectCurrent,
+BipRunner Select:focus-within > SelectCurrent,
+BipRunner Select:hover > SelectCurrent {
+    background: #1c2430;
+}
+
+PaBuilder Select > SelectOverlay,
+BipRunner Select > SelectOverlay {
+    background: #161b22;
+    color: #e6edf3;
+    border: round #30363d;
+}
+
+/* The line under the dropdown: what the field that has the focus is for.  The builder keeps
+   it as tall as the longest of what it can say for the command, so that the form under it
+   stays put as the focus moves. */
+#pa-build-hint {
+    height: auto;
+    text-wrap: wrap;
+}
+
+#pa-build-fields {
+    height: auto;
+    margin-top: 1;
+}
+
+/* One parameter: its name, and the box, the dropdown or the switch that holds its value */
+.ctrl-field-row {
+    height: 1;
+    margin: 0;
+    max-width: 64;
+}
+
+.ctrl-field-label {
+    width: 12;
+    height: 1;
+    color: #c9d1d9;
+}
+
+.pa-build-input,
+.bip-run-input {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    margin: 0;
+    background: #0d1117;
+    color: #e6edf3;
+}
+
+.pa-build-input:focus,
+.bip-run-input:focus {
+    background: #1c2430;
+}
+
+/* A switch fills its row like a box does, and says on or off; on wears the highlight. */
+.ctrl-flag-btn {
+    width: 1fr;
+    margin: 0;
+}
+
+/* The BIP RUN panel's list: what each click armed and what the terminal answered, an exchange
+   under the last.  Twelve rows of it at once, the rest behind the scrollbar; a line wraps
+   where it is long, for it is words as much as hex. */
+#bip-run {
+    height: 14; /* twelve rows of the list, and the border */
+    margin-top: 1;
+    padding: 0 1;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+    background: #0d1117;
+}
+
+#bip-run-scroll {
+    height: 1fr;
+}
+
+#bip-run-view {
+    height: auto;
+}
+
+/* Profile tab: full-height scrollable decoded TERMINAL PROFILE analysis */
+#ctrl-pane-profile {
+    overflow-y: hidden;
+    padding: 0;
+}
+
+#tp-scroll {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+#tp-view {
+    width: 100%;
+    padding: 0;
+}
+
+/* APDU Flow Panel (embeds Inspector in its lower half) */
+ApduFlowPanel {
+    width: 1fr;
+    height: 1fr;
+    background: #161b22;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+    padding: 0;
+}
+
+ApduFlowPanel.-hidden {
+    display: none;
+}
+
+#apdu-toolbar {
+    height: 2;
+    padding: 0 1;
+    background: #161b22;
+    border-bottom: solid #21262d;
+    align-vertical: middle;
+}
+
+.filter-btn {
+    min-width: 5;
+    width: auto;
+    height: 1;
+    border: none;
+    margin: 0 1 0 0;
+    padding: 0 1;
+    background: #21262d;
+    color: #8b949e;
+}
+
+.filter-btn:hover {
+    background: #30363d;
+    color: #e6edf3;
+}
+
+.filter-btn.-selected {
+    background: #1f6feb;
+    color: #ffffff;
+    text-style: bold;
+}
+
+#apdu-search {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    margin: 0 1 0 0;
+    background: #0d1117;
+    color: #e6edf3;
+}
+
+#apdu-search:focus {
+    background: #1c2430;
+}
+
+.toolbar-toggle {
+    min-width: 11;
+    width: auto;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    background: #21262d;
+    color: #8b949e;
+}
+
+.toolbar-toggle.-on {
+    background: #1b4332;
+    color: #56d364;
+    text-style: bold;
+}
+
+/* One of Save and Load sits in the APDU Flow toolbar, on the capture's emptiness:
+   Save while there are packets to save, Load while there are none.  Both keep the
+   toolbar's plain colors. */
+#act-save.-hidden,
+#act-load.-hidden {
+    display: none;
+}
+
+#apdu-table {
+    height: 1fr;
+    background: #0d1117;
+}
+
+#apdu-table > .datatable--header {
+    background: #161b22;
+    color: #8b949e;
+    text-style: bold;
+}
+
+#apdu-table > .datatable--cursor {
+    background: #1f3a5f;
+    color: #ffffff;
+}
+
+#apdu-table > .datatable--even-row {
+    background: #0d1117;
+}
+
+#apdu-table > .datatable--odd-row {
+    background: #11161d;
+}
+
+/* The flow's body: its own column (table above, inspector below) and the side column */
+#apdu-main {
+    height: 1fr;
+}
+
+#apdu-left {
+    width: 1fr;
+}
+
+/* The side column: the FILES tree above, the PROACTIVE CMDS pane below it.  Its left border
+   is the seam the column is widened and narrowed by; the column is gone while neither of its
+   panes is shown. */
+#apdu-side {
+    width: 24;
+    height: 1fr;
+    background: #161b22;
+    border-left: solid #30363d;
+}
+
+#apdu-side.-hidden {
+    display: none;
+}
+
+/* The FILES pane: the card's files, grown out of the selects and the reads and writes.  It
+   takes the side column's height above the PROACTIVE CMDS pane. */
+#file-panel {
+    height: 1fr;
+    background: #161b22;
+}
+
+#file-panel.-hidden {
+    display: none;
+}
+
+#files-title {
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+    color: #79c0ff;
+    text-style: bold;
+}
+
+#file-panel:focus-within #files-title {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+#file-tree {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+/* The PROACTIVE CMDS pane, under the FILES tree: the commands the reader's FETCHes delivered,
+   each with how many FETCHes delivered it.  It takes half of the side column by default; its
+   top border is the seam the two panes trade height across. */
+#proactive-panel {
+    height: 1fr;
+    background: #161b22;
+    border-top: solid #30363d;
+}
+
+#proactive-panel.-hidden {
+    display: none;
+}
+
+#proactive-title {
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+    color: #79c0ff;
+    text-style: bold;
+}
+
+#proactive-panel:focus-within #proactive-title {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+#proactive-tree {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+/* Embedded Inspector in the lower half of APDU Flow: its top border is the seam the
+   inspector and the table above trade height across. */
+InspectorPanel {
+    width: 1fr;
+    height: 1fr;
+    background: #161b22;
+    border-top: solid #30363d;
+}
+
+InspectorPanel.-hidden {
+    display: none;
+}
+
+#inspector-title {
+    height: 1;
+    padding: 0 1;
+    background: #161b22;
+    color: #79c0ff;
+    text-style: bold;
+}
+
+#inspector-scroll {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+#inspector-scroll.-hidden {
+    display: none;
+}
+
+#inspector-body {
+    width: 100%;
+    padding: 0;
+}
+
+/* The inspector's other face: one of the card's files, all of it in one scroll — its head,
+   its exchanges, and what they left of its content are never split between two panes. */
+#inspector-file-scroll {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+#inspector-file-scroll.-hidden {
+    display: none;
+}
+
+#inspector-file-head {
+    height: auto;
+    padding: 0 0 1 0;
+}
+
+/* The list stands its whole height in the body: the body's one scroll scrolls it.  Its own
+   default is to clamp itself to its parent's height (max-height: 100%), which would keep
+   it a scroll of its own beside the content — a height no file's exchanges reach undoes
+   the clamp, leaving the body's scroll the only one. */
+#inspector-file-ops {
+    height: auto;
+    max-height: 1000000;
+    padding: 0;
+    background: #0d1117;
+}
+
+/* The exchange picked in the list: its own bytes and their decode, between the list and
+   the file's merged content, as long as it is picked */
+#inspector-file-opview {
+    width: auto;
+    min-width: 100%;
+    border-top: solid #21262d;
+}
+
+#inspector-file-opview.-hidden {
+    display: none;
+}
+
+/* The file's reconstructed content, below its exchanges in the same one body; wide content
+   widens the scroll, so `h` `l` read a long line to its ends */
+#inspector-file-content {
+    width: auto;
+    min-width: 100%;
+    border-top: solid #21262d;
+}
+
+#inspector-file-content.-hidden {
+    display: none;
+}
+
+/* The inspector's third face: one of the proactive commands, its FETCHes in one scroll, a
+   picked FETCH's own decode under them. */
+#inspector-cmd-scroll {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+#inspector-cmd-scroll.-hidden {
+    display: none;
+}
+
+#inspector-cmd-head {
+    height: auto;
+    padding: 0 0 1 0;
+}
+
+#inspector-cmd-fetches {
+    height: auto;
+    max-height: 1000000;
+    padding: 0;
+    background: #0d1117;
+}
+
+#inspector-cmd-view {
+    width: auto;
+    min-width: 100%;
+    border-top: solid #21262d;
+}
+
+#inspector-cmd-view.-hidden {
+    display: none;
+}
+
+/* Event Log: its top border is the seam the log and the workspace above trade height across */
+EventLogPanel {
+    height: 8;
+    margin: 0 1;
+    background: #161b22;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+}
+
+EventLogPanel.-hidden {
+    display: none;
+}
+
+/* The panel that has the focus is where `h` `j` `k` `l` are the arrow keys
+   (widgets/vim_keys.py): its frame takes the blue a dragged border wears.  Inside APDU
+   Flow, the inspector says when it is the one focused. */
+ControlsPanel:focus-within,
+ApduFlowPanel:focus-within,
+EventLogPanel:focus-within,
+StatusBar:focus-within {
+    border: round #58a6ff;
+}
+
+InspectorPanel:focus-within #inspector-title {
+    background: #1f6feb;
+    color: #ffffff;
+}
+
+#event-log {
+    height: 1fr;
+    padding: 0 1;
+    background: #0d1117;
+}
+
+/* Unified bottom Status Bar pinned directly above Footer (2 columns x 2 rows) */
+StatusBar {
+    height: 4;
+    margin: 0 1;
+    padding: 0 1;
+    background: #161b22;
+    border: round #30363d;
+    border-title-color: #79c0ff;
+    border-title-style: bold;
+}
+
+.status-row {
+    width: 1fr;
+    height: 1;
+}
+
+.status-cell {
+    height: 1;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+}
+
+.status-left {
+    width: 4fr;
+}
+
+.status-right {
+    width: 6fr;
+}
+
+.status-sep {
+    width: 3;
+    height: 1;
+    content-align: center middle;
+    color: #30363d;
+}
+
+/* The current ATR of the Controls panel's ATR tab: one scrollable, click-to-copy line. */
+#atr-current {
+    width: 1fr;
+    height: 1;
+    text-wrap: nowrap;
+}
+
+#atr-current:focus {
+    background: #1c2430;
+}
